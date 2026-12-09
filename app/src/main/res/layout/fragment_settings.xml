@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_pill"
+                android:contentDescription="Back"
+                android:padding="12dp"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                style="@style/T.H1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="Settings" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/CardBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp">
+
+            <TextView
+                style="@style/T.H2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Appearance" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/segLight"
+                style="@style/Btn.SmAlt"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="0dp"
+                android:layout_weight="1"
+                android:text="Light" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/segDark"
+                style="@style/Btn.SmAlt"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Dark" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/segSystem"
+                style="@style/Btn.SmAlt"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="System" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/CardBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                style="@style/T.H2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Text-to-Speech" />
+
+            <TextView
+                style="@style/T.Cap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Output language only. Recognition supports ASL letters." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/segEn"
+                style="@style/Btn.SmAlt"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="0dp"
+                android:layout_weight="1"
+                android:text="English" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/segAr"
+                style="@style/Btn.SmAlt"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Arabic" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/CardBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                style="@style/T.H2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Recognition" />
+
+            <TextView
+                android:id="@+id/tvThreshold"
+                style="@style/T.Cap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Hold a sign for 15 frames to add the letter." />
+
+            <SeekBar
+                android:id="@+id/seekConfirm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:max="30"
+                android:progress="15" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/CardBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                style="@style/T.H2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="About" />
+
+            <TextView
+                style="@style/T.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="SignBridge v1.0 - static ASL fingerspelling prototype. Recognition runs fully on the phone: MediaPipe hand landmarks plus your own RandomForest model, no internet needed." />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
