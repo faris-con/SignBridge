@@ -1,70 +1,70 @@
-# SignBridge - تطبيق الأندرويد
+# SignBridge
 
-نسخة شغالة من تصميمك (SignBridge.html) كتطبيق أندرويد حقيقي بـ Kotlin، والتعرف على الحروف شغال بالكاميرا.
+An Android prototype for practicing American Sign Language (ASL) fingerspelling. SignBridge recognizes static hand poses and helps users learn and practice the letters A–Z.
 
-## اللي جوه الفولدر
+[English](#english) · [العربية](#العربية)
 
-```
-signbridge_app/
-  (ملفات الـ APK مبعوتة لوحدها مع الرسالة)
-  README.md                     الملف ده
-  app/                          كود المشروع كامل
-```
+## English
 
-## التثبيت
+### Features
 
-1. انقل ملف الـ APK على الموبايل.
-2. افتحه، ولو ظهر تحذير "تثبيت من مصدر غير معروف" اسمح به.
-3. افتح SignBridge واسمح بالكاميرا.
+- Live, on-device hand-pose recognition through the camera.
+- Lessons and practice for the ASL fingerspelling alphabet.
+- Camera-based quizzes and a letter-by-letter message composer.
+- Text-to-speech, saved messages, theme, speech-language, and recognition settings.
 
-## إيه اللي شغال
+### Recognition pipeline
 
-- التعرف على الحروف بالكاميرا: MediaPipe بيطلع 21 نقطة من اليد، وبعدين موديل الـ RandomForest بتاعك هو اللي بيتوقع الحرف. كله على الموبايل، من غير إنترنت.
-- الحرف بيتضاف بعد ما تثبته 15 فريم (تقدر تغير الرقم من Settings).
-- أزرار Space / Delete / Clear، وزرار Speak بيقرا الجملة بصوت، والجملة بتتحفظ في Recent Messages.
-- Learn: كل حروف A-Z وشرح كل حرف، وزرار Practice يفتح الكاميرا.
-- Quiz: 5 أسئلة، بيطلب منك حرف ويتأكد إنك عملته قدام الكاميرا.
-- Settings: Light/Dark/System، لغة الصوت (English/Arabic)، وعدد الفريمات.
+CameraX supplies camera frames, MediaPipe Hand Landmarker extracts 21 hand landmarks, and the bundled Random Forest model predicts a class on the device. The model files are in `app/src/main/assets/`.
 
-## تغيير الموديل
+### Requirements
 
-التطبيق بيقرأ الموديل من:
+- Android Studio with Android Gradle Plugin 8.5.2 support.
+- JDK 17.
+- Android SDK Platform 34.
 
-```
-app/src/main/assets/hand_forest.bin
-```
+Open the repository root in Android Studio and sync the project, or build from a terminal:
 
-لو دربت موديل جديد، حوّله بـ `export_model.py` (اللي في فولدر الموديل) وانسخ `hand_forest.bin` هنا مكان القديم، وبعدين ابني المشروع من جديد.
+```shell
+# macOS / Linux
+./gradlew assembleDebug
 
-## بناء المشروع
-
-بـ Android Studio: افتح فولدر `app` كمشروع، واعمل Build > Build Bundle(s)/APK(s) > Build APK(s).
-
-أو من سطر الأوامر (محتاج JDK 17 و Android SDK):
-
-```
-gradle :app:assembleRelease
+# Windows PowerShell
+.\gradlew.bat assembleDebug
 ```
 
-## الكود المهم
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. To run the local unit tests, use `./gradlew testDebugUnitTest` (or `gradlew.bat testDebugUnitTest` on Windows).
 
-| الملف | بيعمل إيه |
-|---|---|
-| ForestModel.kt | بيقرأ hand_forest.bin ويمشي على الشجر (شرحه في نفس الملف) |
-| HandFeatures.kt | 21 نقطة -> 42 رقم، نفس طريقة create_dataset.py |
-| CameraRecognizer.kt | الكاميرا + MediaPipe + التوقع |
-| LetterAccumulator.kt | تثبيت الحرف كذا فريم قبل ما يتضاف |
-| MainActivity.kt + Fragments | الشاشات |
+Release signing is intentionally not configured with a debug key. Configure a private release key through your local Gradle setup or CI secrets before distributing a release build; never commit signing keys or passwords.
 
-## فروق بسيطة عن التصميم
+### Project structure
 
-- شاشة الكويز بقت بتستخدم الكاميرا بدل صور الحروف، لأن التصميم كان فيه صور placeholder.
-- شاشة Learn فيها شرح حقيقي لكل حرف بدل النص placeholder.
-- تسجيل الدخول محلي بالكامل: الاسم بيتحفظ على الموبايل بس، مفيش سيرفر.
-- الرسائل بتتحفظ على الموبايل.
+```text
+app/                  Android application source, resources, and model assets
+gradle/wrapper/       Gradle Wrapper configuration and JAR
+build.gradle.kts      Root plugin versions
+settings.gradle.kts   Project and dependency repositories
+gradle.properties    Shared Gradle and Android build settings
+```
 
-## حدود معروفة
+The Gradle build files, wrapper scripts, wrapper JAR, source code, and model assets belong in version control. Machine-specific files such as `local.properties`, IDE state, and generated build output are excluded by `.gitignore`.
 
-- حرف واحد في المرة، وحروف ثابتة (مش حركة).
-- الموديل الحالي دقته 99.77% على بياناته. أضعف حرفين N و M بيتلخبطوا في بعض أحياناً.
-- كلمة del و space بيتعرفوا كحروف عادية لوحدهم.
+### Privacy and scope
+
+- Camera recognition and model inference run on-device. The app manifest removes Internet and network-state permissions.
+- The display name, preferences, and recent messages are stored locally in the app's private preferences.
+- SignBridge is a static fingerspelling prototype. It recognizes individual hand poses and is not a motion-sign or continuous sign-language translator.
+
+## العربية
+
+SignBridge تطبيق Android تجريبي للتدرّب على تهجئة الحروف بلغة الإشارة الأمريكية (ASL). يتعرّف على وضعيات اليد الثابتة لحروف A–Z، ويضم دروسًا وتدريبًا واختبارات ومكوّنًا لكتابة الرسائل حرفًا بحرف مع تحويل النص إلى كلام.
+
+### المتطلبات والبناء
+
+- Android Studio يدعم Android Gradle Plugin 8.5.2.
+- JDK 17 وAndroid SDK Platform 34.
+- افتح المجلد الرئيسي للمشروع في Android Studio، أو شغّل `gradlew.bat assembleDebug` على Windows. ملف APK التجريبي يظهر في `app/build/outputs/apk/debug/app-debug.apk`.
+
+ملفات Gradle وGradle Wrapper وكود التطبيق وملفات النماذج أُدرجت في الريبو. أما `local.properties` ومجلدات البناء وملفات إعدادات Android Studio المحلية فتُستبعد تلقائيًا عبر `.gitignore`. لا تُرفع مفاتيح توقيع التطبيق أو كلمات مرورها؛ إعداد توقيع نسخة النشر يكون محليًا أو عبر أسرار CI.
+
+تتم معالجة الكاميرا والتعرّف على الجهاز، وتُحفظ التفضيلات والرسائل محليًا. التطبيق نموذج أولي لتهجئة الحروف الثابتة، وليس مترجمًا للحركات أو للغة الإشارة المتصلة.
