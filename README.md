@@ -41,15 +41,13 @@ Deaf and hard-of-hearing users who fingerspell have no easy way to turn that spe
 | **Real accounts** | Sign up and log in with Supabase Auth; the session survives closing the app and refreshes itself. |
 | **Settings** | Light / Dark / System theme, TTS language (English / Arabic), and the frame count. |
 
-## Screenshots
+## App screens
 
 | Home | Recognize | Learn |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/01-home.png" width="230" alt="Home screen"> | <img src="docs/screenshots/02-recognize.png" width="230" alt="Recognize screen"> | <img src="docs/screenshots/03-learn.png" width="230" alt="Learn screen"> |
-
-| Quiz | Messages | Settings |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/04-quiz.png" width="230" alt="Quiz screen"> | <img src="docs/screenshots/05-messages.png" width="230" alt="Messages screen"> | <img src="docs/screenshots/06-settings.png" width="230" alt="Settings screen"> |
+| <img src="docs/screenshots/01-home.png" width="210" alt="Home"> | <img src="docs/screenshots/02-recognize.png" width="210" alt="Recognize"> | <img src="docs/screenshots/03-learn.png" width="210" alt="Learn"> |
+| **Quiz** | **Messages** | **Settings** |
+| <img src="docs/screenshots/04-quiz.png" width="210" alt="Quiz"> | <img src="docs/screenshots/05-messages.png" width="210" alt="Messages"> | <img src="docs/screenshots/06-settings.png" width="210" alt="Settings"> |
 
 ## How it works
 
@@ -76,7 +74,7 @@ The model is not TensorFlow Lite. A RandomForest is a set of decision trees, not
 
 ## Architecture
 
-![Architecture diagram: navigation and auth, learning and practice, the recognition pipeline, and messages and settings](docs/architecture.jpg)
+![Architecture diagram: navigation and auth, learning and practice, the recognition pipeline, and messages and settings](docs/architecture.png)
 
 Every screen is a fragment under one `MainActivity`, grouped into four areas. **Navigation and auth** is the entry path: Welcome, How it works, the Auth choice, the sign-up form, and Home. **Learning and practice** is the Learn and Quiz branch, which reads letter data from `AslData` and never touches the camera. **Recognition pipeline** is the core: `RecognizeFragment` takes landmarks from `CameraRecognizer`, `HandFeatures` turns them into 42 numbers, `ForestModel` classifies them, and `LetterAccumulator` decides when a letter is committed. **Messages and settings** are the leaves: the sentence goes to `Speaker` for text-to-speech, to `MessagesRepository` to be saved, and `Prefs` holds the local settings.
 
