@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="T.H1" parent="">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/tx</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+    <style name="T.H2" parent="">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/tx</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+    <style name="T.Body" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/tx2</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:lineSpacingMultiplier">1.35</item>
+    </style>
+    <style name="T.Cap" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/tx2</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+    <style name="T.Wordmark" parent="">
+        <item name="android:textSize">34sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/brand</item>
+        <item name="android:fontFamily">@font/gabriela</item>
+    </style>
+    <style name="Btn" parent="Widget.MaterialComponents.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="backgroundTint">@color/pri</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="elevation">0dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="Btn.Alt" parent="Btn">
+        <item name="backgroundTint">@color/tint</item>
+        <item name="android:textColor">@color/tx</item>
+    </style>
+    <style name="Btn.Royal" parent="Btn">
+        <item name="backgroundTint">@color/royal</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:letterSpacing">0.03</item>
+    </style>
+    <style name="Btn.Ghost" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="strokeColor">@color/sec</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="android:textColor">@color/pri</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="Btn.Sm" parent="Btn">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+    </style>
+    <style name="Btn.SmAlt" parent="Btn.Alt">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+    </style>
+    <style name="Field" parent="">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:textColor">@color/tx</item>
+        <item name="android:textColorHint">@color/tx2</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:inputType">text</item>
+    </style>
+    <style name="CardBox">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+</resources>

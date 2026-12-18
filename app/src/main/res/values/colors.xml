@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pri">#5BA9E6</color>
+    <color name="sec">#8CC8F0</color>
+    <color name="tint">#EAF4FF</color>
+    <color name="bg">#F5F9FF</color>
+    <color name="card">#FFFFFF</color>
+    <color name="tx">#172B4D</color>
+    <color name="tx2">#718096</color>
+    <color name="bd">#E2EAF3</color>
+    <color name="teal">#65C9C1</color>
+    <color name="royal">#4169E1</color>
+    <color name="brand">#1B0B4F</color>
+    <color name="err">#D9534F</color>
+    <color name="cam">#1B2A44</color>
+    <color name="white">#FFFFFF</color>
+    <color name="ripple">#335BA9E6</color>
+</resources>

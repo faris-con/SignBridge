@@ -1,0 +1,6 @@
+# Copy this file to supabase.properties in the project root and fill in your project.
+# Supabase dashboard -> Project Settings -> API
+# The anon key is the public one; it is meant to be shipped in the app. The service_role
+# key must never be put here or anywhere in the app.
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your-anon-public-key
