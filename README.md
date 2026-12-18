@@ -74,6 +74,12 @@ Deaf and hard-of-hearing users who fingerspell have no easy way to turn that spe
 
 The model is not TensorFlow Lite. A RandomForest is a set of decision trees, not a neural network, so it is exported to a compact custom binary (`hand_forest.bin`, magic `SBF1`: feature index, threshold, left, right and leaf probabilities per node) and read directly in Kotlin. That keeps the app small and the inference instant, with no native runtime to ship.
 
+## Architecture
+
+![Architecture diagram: navigation and auth, learning and practice, the recognition pipeline, and messages and settings](docs/architecture.jpg)
+
+Every screen is a fragment under one `MainActivity`, grouped into four areas. **Navigation and auth** is the entry path: Welcome, How it works, the Auth choice, the sign-up form, and Home. **Learning and practice** is the Learn and Quiz branch, which reads letter data from `AslData` and never touches the camera. **Recognition pipeline** is the core: `RecognizeFragment` takes landmarks from `CameraRecognizer`, `HandFeatures` turns them into 42 numbers, `ForestModel` classifies them, and `LetterAccumulator` decides when a letter is committed. **Messages and settings** are the leaves: the sentence goes to `Speaker` for text-to-speech, to `MessagesRepository` to be saved, and `Prefs` holds the local settings.
+
 ## Tech stack
 
 | Area | Technology | Version |
