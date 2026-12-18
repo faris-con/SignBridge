@@ -1,121 +1,245 @@
-# SignBridge - تطبيق الأندرويد
+<div align="center">
 
-## الجديد في 1.1: حساب حقيقي ورسائل محفوظة
+# SignBridge
 
-التسجيل وتسجيل الدخول بقوا شغالين بجد على **Supabase Auth**، والرسائل بتتحفظ في
-جدول `public.messages` على **Postgres** في نفس المشروع، وكل مستخدم بيشوف رسائله هو بس.
+**American Sign Language fingerspelling, read from the camera and spoken out loud.**
 
-- `Create Account` بيعمل مستخدم جديد على Supabase. الباسورد بيتشفر على السيرفر
-  (إحنا مش بنخزنه على الموبايل خالص).
-- `Log In` بيسأل Supabase ولو صح بيرجع access token، والتطبيق بيحفظه في
-  SharedPreferences فبيفضل داخل حتى بعد ما تقفل التطبيق وتفتحه تاني.
-- الـ token بيعيش ساعة، والتطبيق بيجيبه من جديد لوحده بـ refresh token.
-- `Sign Out` في Settings بيمسح التوكن من الموبايل وبيقفل الجلسة على السيرفر.
-- زرار `Continue as Guest` لسه موجود: من غير حساب، والرسائل بتتخزن على الموبايل بس.
-- الكاميرا والتعرف على الحروف والـ Learn والـ Quiz والـ TTS والدارك مود زي ما هما.
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![minSdk](https://img.shields.io/badge/minSdk-24-3DDC84)](https://developer.android.com/studio)
+[![targetSdk](https://img.shields.io/badge/targetSdk-34-3DDC84)](https://developer.android.com/studio)
+[![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.14-0097A7)](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-### إعدادات المشروع (مهمة)
+[![Android CI](https://github.com/faris-con/SignBridge/actions/workflows/android.yml/badge.svg)](https://github.com/faris-con/SignBridge/actions/workflows/android.yml)
 
-الـ URL والـ anon key مش مكتوبين في الكود. بيتقروا وقت البناء من ملف
-`supabase.properties` في جذر المشروع:
+</div>
 
-```
-SUPABASE_URL=https://xxxx.supabase.co
-SUPABASE_ANON_KEY=eyJ...
-```
+An Android app that watches your hand through the camera, recognises the ASL letter you are signing, and builds it into a sentence you can hear. The whole recognition pipeline runs on the phone, so it works with no internet connection at all.
 
-الملف ده في `.gitignore` فمش بيتعمل له commit. فيه نسخة منه في `supabase.properties.example`.
-لو الملف مش موجود التطبيق بيشتغل عادي بس شاشة الحساب بتقول إن السيرفر مش متظبط.
+Deaf and hard-of-hearing users who fingerspell have no easy way to turn that spelling into text for someone who does not sign. SignBridge does that translation on the spot: **21 hand landmarks → 42 features → a RandomForest classifier → a letter → a sentence → text-to-speech**.
 
-### قاعدة البيانات
-
-ملف `supabase/schema.sql` فيه الجداول (`profiles`, `messages`) وقواعد
-Row Level Security اللي بتخلي كل مستخدم يشوف صفوفه هو بس، والـ trigger اللي بيعمل
-صف في `profiles` مع كل مستخدم جديد.
-
-### اللي لسه محتاج تجربة على موبايل
-
-التطبيق اتبنى و48 تست بيعدّوا، بس مفيش موبايل ولا إيميوليتر في بيئة البناء،
-فالتسجيل الحقيقي والدخول والكاميرا محتاجين تجربة منك على الجهاز.
-
-## الملفات
-
-نسخة شغالة من تصميمك (SignBridge.html) كتطبيق أندرويد حقيقي بـ Kotlin، والتعرف على الحروف شغال بالكاميرا.
-
-## اللي جوه الفولدر
-
-```
-signbridge_app/
-  (ملفات الـ APK مبعوتة لوحدها مع الرسالة)
-  README.md                     الملف ده
-  app/                          كود المشروع كامل
-```
-
-## التثبيت
-
-1. انقل ملف الـ APK على الموبايل.
-2. افتحه، ولو ظهر تحذير "تثبيت من مصدر غير معروف" اسمح به.
-3. افتح SignBridge واسمح بالكاميرا.
-
-## إيه اللي شغال
-
-- التعرف على الحروف بالكاميرا: MediaPipe بيطلع 21 نقطة من اليد، وبعدين موديل الـ RandomForest بتاعك هو اللي بيتوقع الحرف. كله على الموبايل، من غير إنترنت.
-- الحرف بيتضاف بعد ما تثبته 15 فريم (تقدر تغير الرقم من Settings).
-- أزرار Space / Delete / Clear، وزرار Speak بيقرا الجملة بصوت، والجملة بتتحفظ في Recent Messages.
-- Learn: كل حروف A-Z وشرح كل حرف، وزرار Practice يفتح الكاميرا.
-- Quiz: 5 أسئلة، بيطلب منك حرف ويتأكد إنك عملته قدام الكاميرا.
-- Settings: Light/Dark/System، لغة الصوت (English/Arabic)، وعدد الفريمات.
-
-## تغيير الموديل
-
-التطبيق بيقرأ الموديل من:
-
-```
-app/src/main/assets/hand_forest.bin
-```
-
-لو دربت موديل جديد، حوّله بـ `export_model.py` (اللي في فولدر الموديل) وانسخ `hand_forest.bin` هنا مكان القديم، وبعدين ابني المشروع من جديد.
-
-## بناء المشروع
-
-بـ Android Studio: افتح فولدر `signbridge_app` كمشروع، واعمل Build > Build Bundle(s)/APK(s) > Build APK(s).
-
-أو من سطر الأوامر (محتاج JDK 17 و Android SDK، وملف `supabase.properties` موجود):
-
-```
-gradle :app:assembleRelease
-```
-
-الـ APK بيطلع في `app/build/outputs/apk/release/` (نسخة arm64-v8a ونسخة armeabi-v7a).
-
-## اختبارات
-
-```
-gradle :app:testDebugUnitTest
-```
-
-فيها اختبارات للسيرفر (بـ fake بدل الشبكة)، واختبارات للحساب والرسائل، واختبارات
-الموديل نفسه، وكمان اختبار بيصوّر الشاشات في `app/build/screenshots/`.
-
-## الكود المهم
-
-| الملف | بيعمل إيه |
+| | |
 |---|---|
-| ForestModel.kt | بيقرأ hand_forest.bin ويمشي على الشجر (شرحه في نفس الملف) |
-| HandFeatures.kt | 21 نقطة -> 42 رقم، نفس طريقة create_dataset.py |
-| CameraRecognizer.kt | الكاميرا + MediaPipe + التوقع |
-| LetterAccumulator.kt | تثبيت الحرف كذا فريم قبل ما يتضاف |
-| MainActivity.kt + Fragments | الشاشات |
+| **Platform** | Android, Kotlin |
+| **Min SDK** | 24 (Android 7.0) |
+| **Target SDK** | 34 (Android 14) |
+| **Version** | 1.1 (versionCode 2) |
+| **Model** | RandomForest, 28 classes (A–Z, space, del), 3.1 MB |
+| **Accounts** | Supabase Auth + Postgres with Row Level Security |
 
-## فروق بسيطة عن التصميم
+## Features
 
-- شاشة الكويز بقت بتستخدم الكاميرا بدل صور الحروف، لأن التصميم كان فيه صور placeholder.
-- شاشة Learn فيها شرح حقيقي لكل حرف بدل النص placeholder.
-- تسجيل الدخول محلي بالكامل: الاسم بيتحفظ على الموبايل بس، مفيش سيرفر.
-- الرسائل بتتحفظ على الموبايل.
+| Feature | What it does |
+|---|---|
+| **Live letter recognition** | CameraX frames go to MediaPipe, and the classifier names the letter in real time, fully offline. |
+| **Stable-letter logic** | A letter is committed only after it holds steady for 15 frames, so a shaky hand does not spam the sentence. The count is configurable in Settings. |
+| **Sentence building** | Space, Delete and Clear buttons plus a Speak button that reads the sentence aloud with Android TTS. |
+| **Learn** | Every letter A–Z with a description of the hand shape and a Practice button that opens the camera. |
+| **Quiz** | Five questions; the app asks for a letter and checks it against what you actually sign. |
+| **Saved messages** | Every spoken sentence is stored per account in Postgres, or on the device when signed in as Guest. |
+| **Real accounts** | Sign up and log in with Supabase Auth; the session survives closing the app and refreshes itself. |
+| **Settings** | Light / Dark / System theme, TTS language (English / Arabic), and the frame count. |
 
-## حدود معروفة
+## Screenshots
 
-- حرف واحد في المرة، وحروف ثابتة (مش حركة).
-- الموديل الحالي دقته 99.77% على بياناته. أضعف حرفين N و M بيتلخبطوا في بعض أحياناً.
-- كلمة del و space بيتعرفوا كحروف عادية لوحدهم.
+| Home | Recognize | Learn |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-home.png" width="230" alt="Home screen"> | <img src="docs/screenshots/02-recognize.png" width="230" alt="Recognize screen"> | <img src="docs/screenshots/03-learn.png" width="230" alt="Learn screen"> |
+
+| Quiz | Messages | Settings |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/04-quiz.png" width="230" alt="Quiz screen"> | <img src="docs/screenshots/05-messages.png" width="230" alt="Messages screen"> | <img src="docs/screenshots/06-settings.png" width="230" alt="Settings screen"> |
+
+## How it works
+
+```
+  CameraX preview frame
+          │
+          ▼
+  MediaPipe HandLandmarker          hand_landmarker.task, bundled in assets
+          │  21 landmarks (x, y)
+          ▼
+  HandFeatures.kt                   21 × (x, y), shifted to the bounding box and scaled to 0–1
+          │  42 floats
+          ▼
+  ForestModel.kt                    walks the trees inside hand_forest.bin
+          │  class probabilities over 28 classes
+          ▼
+  LetterAccumulator.kt              letter is committed after 15 stable frames
+          │
+          ├──▶ sentence on screen ──▶ Speaker.kt (TTS)
+          └──▶ MessagesRepository ──▶ Supabase (signed in) or local storage (Guest)
+```
+
+The model is not TensorFlow Lite. A RandomForest is a set of decision trees, not a neural network, so it is exported to a compact custom binary (`hand_forest.bin`, magic `SBF1`: feature index, threshold, left, right and leaf probabilities per node) and read directly in Kotlin. That keeps the app small and the inference instant, with no native runtime to ship.
+
+## Tech stack
+
+| Area | Technology | Version |
+|---|---|---|
+| **Language** | Kotlin | 1.9.24 |
+| **SDK** | compileSdk / targetSdk / minSdk | 34 / 34 / 24 |
+| **UI** | Android Views, Fragments, Material Components | 1.12.0 |
+| **AndroidX** | AppCompat, Core KTX, ConstraintLayout, RecyclerView, Lifecycle | 1.7.0 / 1.13.1 / 2.1.4 / 1.3.2 / 2.8.4 |
+| **Camera** | CameraX (core, camera2, lifecycle, view) | 1.3.4 |
+| **Hand tracking** | MediaPipe Tasks Vision | 0.10.14 |
+| **Classifier** | scikit-learn RandomForest, exported to `hand_forest.bin` | 1.3+ |
+| **Training pipeline** | Python, MediaPipe, OpenCV, NumPy, scikit-learn | 0.10.9+ / 4.8+ / 1.24+ / 1.3+ |
+| **Speech** | Android TextToSpeech | platform |
+| **Backend** | Supabase: GoTrue Auth, Postgres, Row Level Security | hosted |
+| **Networking** | `HttpURLConnection` with a JSON body builder | platform |
+| **Build** | Gradle, Android Gradle Plugin, JDK | 9.6 wrapper / 8.5.2 / 17 |
+| **Testing** | JUnit 4, Robolectric, AndroidX Test Core | 4.13.2 / 4.12.2 / 1.5.0 |
+
+## Project structure
+
+```
+SignBridge/
+├── app/
+│   ├── build.gradle.kts                    app module: SDK levels, ABIs, BuildConfig, dependencies
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml         camera and internet permissions, single activity
+│       │   ├── assets/
+│       │   │   ├── hand_forest.bin         the trained RandomForest (3.1 MB)
+│       │   │   └── hand_landmarker.task    MediaPipe hand model (7.8 MB)
+│       │   ├── java/com/signbridge/app/
+│       │   │   ├── MainActivity.kt         entry point, hosts and switches the screens
+│       │   │   ├── WelcomeFragment.kt      first screen
+│       │   │   ├── AuthFragment.kt         choose an account or Guest
+│       │   │   ├── AuthFormFragment.kt     sign-up and login form
+│       │   │   ├── HomeFragment.kt         main screen
+│       │   │   ├── HowFragment.kt          explains how the app works
+│       │   │   ├── RecognizeFragment.kt    camera screen, sentence and its buttons
+│       │   │   ├── CameraRecognizer.kt     CameraX + MediaPipe + prediction loop
+│       │   │   ├── HandFeatures.kt         21 landmarks → 42 normalized features
+│       │   │   ├── ForestModel.kt          loads hand_forest.bin and walks the trees
+│       │   │   ├── LetterAccumulator.kt    counts stable frames before committing a letter
+│       │   │   ├── LearnFragment.kt        list of letters
+│       │   │   ├── LetterFragment.kt       one letter: shape, description, practice
+│       │   │   ├── QuizFragment.kt         quiz questions and camera check
+│       │   │   ├── ResultFragment.kt       quiz result
+│       │   │   ├── MessagesFragment.kt     saved sentences
+│       │   │   ├── Speaker.kt              text-to-speech wrapper
+│       │   │   ├── SettingsFragment.kt     theme, TTS language, frame count
+│       │   │   ├── Prefs.kt                local preferences
+│       │   │   ├── AslData.kt              letter data and descriptions
+│       │   │   ├── LandmarkView.kt         draws landmarks over the camera preview
+│       │   │   └── data/
+│       │   │       ├── SupabaseConfig.kt   reads BuildConfig values at build time
+│       │   │       ├── SupabaseAuth.kt     sign-up, login, token refresh
+│       │   │       ├── Session.kt          current session and tokens
+│       │   │       ├── AccountManager.kt   binds the account to the UI
+│       │   │       ├── MessagesRepository.kt  read and write saved sentences
+│       │   │       ├── Http.kt             network calls
+│       │   │       ├── AuthRules.kt        email and password validation
+│       │   │       ├── AppError.kt         error types and messages
+│       │   │       └── IsoTime.kt          ISO-8601 parsing
+│       │   └── res/                        layouts, drawables, fonts, light and dark themes
+│       └── test/
+│           ├── java/com/signbridge/app/    unit tests (see Tests below)
+│           └── resources/                  model fixtures: test_features.f32, test_expected.txt
+├── model/                                  training pipeline
+│   ├── extract_landmarks.py                images → landmarks → data.pickle
+│   ├── train_model.py                      trains and evaluates the RandomForest → model.p
+│   ├── export_model.py                     model.p → hand_forest.bin, with a parity check
+│   ├── requirements.txt                    Python dependencies
+│   └── README.md                           step-by-step training guide
+├── supabase/
+│   └── schema.sql                          tables, RLS policies, profile trigger
+├── gradle/wrapper/                         Gradle wrapper
+├── supabase.properties.example             template for the Supabase keys
+├── build.gradle.kts, settings.gradle.kts   project-level build configuration
+└── .github/workflows/android.yml           CI: unit tests and a debug APK on every push
+```
+
+## Getting started
+
+**You need:** Android Studio (JDK 17), Android SDK 34, and a Supabase project. Without Supabase the app still runs in Guest mode with accounts disabled.
+
+```bash
+git clone https://github.com/faris-con/SignBridge.git
+cd SignBridge
+```
+
+1. **Add your Supabase settings.** The URL and anon key are read at build time from a file that is never committed:
+
+   ```bash
+   cp supabase.properties.example supabase.properties
+   ```
+
+   ```
+   SUPABASE_URL=https://your-project-ref.supabase.co
+   SUPABASE_ANON_KEY=your-anon-public-key
+   ```
+
+   Copy both from Supabase → Project Settings → API. The `service_role` key must never go here or anywhere in the app.
+
+2. **Create the tables.** Run `supabase/schema.sql` once in the Supabase SQL Editor. It creates `profiles` and `messages`, the RLS policies and the trigger that gives every new user a profile row.
+
+3. **Turn off email confirmation.** In Supabase → Authentication → Sign In / Providers → Email, disable **Confirm email**. While it is on, a new account cannot log in before confirming, and the confirmation link points at `localhost`, so it can never be clicked.
+
+4. **Run it.** Open the project root in Android Studio and run on a real phone. The camera does not work on the emulator.
+
+## Model
+
+The classifier is a RandomForest trained on hand landmarks from his own ASL alphabet dataset, one class per letter plus `space` and `del`.
+
+| | |
+|---|---|
+| Classes | 28 (A–Z, space, del) |
+| Input | 42 features: 21 landmarks × (x, y), normalised to the hand's bounding box |
+| Output | `hand_forest.bin`, 3.1 MB, read directly in Kotlin |
+| Training accuracy | 99.77% |
+| Held-out accuracy | 98.78% on a fresh 80/20 split |
+| Weakest classes | N is occasionally read as M; a few U/X and W/del mistakes |
+
+The app does no training and needs no network: it loads the trees from `hand_forest.bin` and walks them per frame.
+
+To retrain on your own dataset, follow [`model/README.md`](model/README.md). Its parity check must report 0 mismatches, which proves the exported file predicts exactly what scikit-learn does.
+
+## Tests
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+| Test | Covers |
+|---|---|
+| `SupabaseAuthTest` | sign-up, login, refresh and error mapping against a fake transport |
+| `AccountManagerTest`, `AccountScreensTest` | account state and screen behaviour |
+| `AuthRulesTest` | email and password validation |
+| `MessagesRepositoryTest` | saving and reading sentences |
+| `ForestParityTest` | the Kotlin forest matches the Python model on the stored fixtures |
+| `HandFeaturesTest` | landmark → feature maths |
+| `LetterAccumulatorTest` | the stable-frame logic |
+| `IsoTimeTest` | timestamp parsing |
+| `ScreenshotTest` | renders every screen to `app/build/screenshots/` |
+
+## Building an APK
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`. The project splits per ABI (`arm64-v8a`, `armeabi-v7a`).
+
+## Known limitations
+
+- **Static letters only.** One hand, one fixed hand shape, no motion. Continuous signing is out of scope.
+- **N and M** are sometimes confused, and a few U/X and W/`del` pairs.
+- `space` and `del` are recognised as their own classes, not as gestures.
+- The `release` build type is signed with the debug keystore, so it is not fit for Google Play.
+- The session token sits in SharedPreferences unencrypted, and `allowBackup="true"` is on.
+- UI strings live in the layouts rather than `strings.xml`, so the app is not ready for translation yet.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+<div align="center">
+
+Built by **Faris Nabil** · [@faris-con](https://github.com/faris-con)
+
+</div>
