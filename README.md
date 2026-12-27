@@ -255,6 +255,6 @@ MIT, see [LICENSE](LICENSE).
 
 <div align="center">
 
-Built by **Faris Nabil** · [@faris-con](https://github.com/faris-con) · [LinkedIn](https://www.linkedin.com/in/faris-nabil-934545354)
+Built by **Faris Nabil** · [@faris-con](https://github.com/faris-con) · [LinkedIn](https://www.linkedin.com/in/faris-nabil99)
 
 </div>
