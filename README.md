@@ -193,9 +193,14 @@ The classifier is a RandomForest trained on hand landmarks from my own ASL alpha
 | | |
 |---|---|
 | Classes | 38 (A–Z, 0–9, space, del) |
+| Training data | 102,828 landmark samples across the 38 classes |
 | Trees | 100 |
 | Input | 42 features: 21 landmarks × (x, y), normalised to the hand's bounding box |
 | Output | `hand_forest.bin`, 12.8 MB, read directly in Kotlin |
+| Accuracy | 96.72% top-1 on a held-out split of my own dataset, macro F1 0.965 |
+| Export check | 0 mismatches between the exported `hand_forest.bin` and the scikit-learn model |
+
+Those figures come from a held-out split of my own dataset, so they describe how the model does on images from the same collection, not on a public benchmark.
 
 The app does no training and needs no network: it loads the trees from `hand_forest.bin` and walks them per frame.
 
