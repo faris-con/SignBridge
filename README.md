@@ -15,6 +15,8 @@
 
 </div>
 
+**[Download the latest APK](https://github.com/faris-con/SignBridge/releases/latest)** · arm64-v8a, Android 7.0+
+
 An Android app that watches your hand through the camera, recognises the ASL letter you are signing, and builds it into a sentence you can hear. The whole recognition pipeline runs on the phone, so it works with no internet connection at all.
 
 Deaf and hard-of-hearing users who fingerspell have no easy way to turn that spelling into text for someone who does not sign. SignBridge does that translation on the spot: **21 hand landmarks → 42 features → a RandomForest classifier → a letter → a sentence → text-to-speech**.
@@ -24,8 +26,8 @@ Deaf and hard-of-hearing users who fingerspell have no easy way to turn that spe
 | **Platform** | Android, Kotlin |
 | **Min SDK** | 24 (Android 7.0) |
 | **Target SDK** | 34 (Android 14) |
-| **Version** | 1.1 (versionCode 2) |
-| **Model** | RandomForest, 28 classes (A–Z, space, del), 3.1 MB |
+| **Version** | 1.2 (versionCode 3) |
+| **Model** | RandomForest, 38 classes (A–Z, 0–9, space, del), 12.8 MB |
 | **Accounts** | Supabase Auth + Postgres with Row Level Security |
 
 ## Features
@@ -62,7 +64,7 @@ Deaf and hard-of-hearing users who fingerspell have no easy way to turn that spe
           │  42 floats
           ▼
   ForestModel.kt                    walks the trees inside hand_forest.bin
-          │  class probabilities over 28 classes
+          │  class probabilities over 38 classes
           ▼
   LetterAccumulator.kt              letter is committed after 15 stable frames
           │
@@ -106,7 +108,7 @@ SignBridge/
 │       ├── main/
 │       │   ├── AndroidManifest.xml         camera and internet permissions, single activity
 │       │   ├── assets/
-│       │   │   ├── hand_forest.bin         the trained RandomForest (3.1 MB)
+│       │   │   ├── hand_forest.bin         the trained RandomForest (12.8 MB)
 │       │   │   └── hand_landmarker.task    MediaPipe hand model (7.8 MB)
 │       │   ├── java/com/signbridge/app/
 │       │   │   ├── MainActivity.kt         entry point, hosts and switches the screens
@@ -144,12 +146,10 @@ SignBridge/
 │       └── test/
 │           ├── java/com/signbridge/app/    unit tests (see Tests below)
 │           └── resources/                  model fixtures: test_features.f32, test_expected.txt
-├── model/                                  training pipeline
-│   ├── extract_landmarks.py                images → landmarks → data.pickle
-│   ├── train_model.py                      trains and evaluates the RandomForest → model.p
-│   ├── export_model.py                     model.p → hand_forest.bin, with a parity check
-│   ├── requirements.txt                    Python dependencies
-│   └── README.md                           step-by-step training guide
+├── docs/
+│   ├── architecture.png                    navigation and pipeline diagram
+│   ├── UI-SignBridge.html                  the original UI mockup
+│   └── screenshots/                        the six app screens
 ├── supabase/
 │   └── schema.sql                          tables, RLS policies, profile trigger
 ├── gradle/wrapper/                         Gradle wrapper
@@ -188,20 +188,18 @@ cd SignBridge
 
 ## Model
 
-The classifier is a RandomForest trained on hand landmarks from his own ASL alphabet dataset, one class per letter plus `space` and `del`.
+The classifier is a RandomForest trained on hand landmarks from my own ASL alphabet dataset: one class per letter, one per digit, plus `space` and `del`.
 
 | | |
 |---|---|
-| Classes | 28 (A–Z, space, del) |
+| Classes | 38 (A–Z, 0–9, space, del) |
+| Trees | 100 |
 | Input | 42 features: 21 landmarks × (x, y), normalised to the hand's bounding box |
-| Output | `hand_forest.bin`, 3.1 MB, read directly in Kotlin |
-| Training accuracy | 99.77% |
-| Held-out accuracy | 98.78% on a fresh 80/20 split |
-| Weakest classes | N is occasionally read as M; a few U/X and W/del mistakes |
+| Output | `hand_forest.bin`, 12.8 MB, read directly in Kotlin |
 
 The app does no training and needs no network: it loads the trees from `hand_forest.bin` and walks them per frame.
 
-To retrain on your own dataset, follow [`model/README.md`](model/README.md). Its parity check must report 0 mismatches, which proves the exported file predicts exactly what scikit-learn does.
+To retrain, export the forest to the same `SBF1` binary format and drop it in at `app/src/main/assets/hand_forest.bin`. The class names travel inside the file, so a model with a different class list needs no code change.
 
 ## Tests
 
@@ -237,6 +235,14 @@ The APK lands in `app/build/outputs/apk/debug/`. The project splits per ABI (`ar
 - The `release` build type is signed with the debug keystore, so it is not fit for Google Play.
 - The session token sits in SharedPreferences unencrypted, and `allowBackup="true"` is on.
 - UI strings live in the layouts rather than `strings.xml`, so the app is not ready for translation yet.
+
+## What I'd build next
+
+- **Motion signs.** Fingerspelling is the first step; the next is recognising a whole word from a short sequence of landmarks instead of one frame.
+- **Tighter N/M separation.** The two shapes differ by a single finger, so they are the first place to look when accuracy drops.
+- **A model built in CI.** Train from a pushed dataset snapshot and attach the exported `hand_forest.bin` to the workflow, so the APK and the model cannot drift apart.
+- **Real release signing.** A proper keystore and a Play-ready build instead of the debug key.
+- **Strings in `strings.xml`.** So the interface can be translated, Arabic first.
 
 ## License
 
