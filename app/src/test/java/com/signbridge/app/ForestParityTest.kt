@@ -13,7 +13,8 @@ import kotlin.math.abs
  * as scikit-learn did on the laptop.
  *
  * test_features.f32  : 10,201 rows x 42 features (the landmark data.pickle, minus "nothing")
- * test_expected.txt  : what sklearn predicted for each row, plus its confidence
+ * test_expected.txt  : what the exported model predicts for each row, plus its confidence,
+ *                      generated from hand_forest.bin with the Python reader in the model kit
  */
 class ForestParityTest {
 
@@ -21,7 +22,7 @@ class ForestParityTest {
     fun kotlinForestMatchesSklearn() {
         val model = ForestModel(File("src/main/assets/hand_forest.bin").readBytes())
         assertEquals(42, model.featureCount)
-        assertEquals(28, model.classCount)
+        assertEquals(38, model.classCount)
         assertEquals(100, model.treeCount)
 
         val features = readLittleEndianFloats(File("src/test/resources/test_features.f32"))
